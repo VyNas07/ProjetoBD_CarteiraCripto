@@ -27,3 +27,11 @@ USE wallet_homolog;
 -- =========================================================
 --  Tabelas (Aluno deve fazer o modelo)
 -- =========================================================
+
+
+CREATE TABLE CARTEIRA (
+    endereco_carteira VARCHAR(16) PRIMARY KEY,
+    hash_chave_primaria VARCHAR(255) NOT NULL,
+    data_criacao DATATIME NOT NULL,
+    status VARCHAR(15) NOT NULL
+    )

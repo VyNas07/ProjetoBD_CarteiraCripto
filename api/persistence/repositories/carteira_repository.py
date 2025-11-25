@@ -23,16 +23,16 @@ class CarteiraRepository:
         public_key_size:int = int(os.getenv("PUBLIC_KEY_SIZE"))
         chave_privada = secrets.token_hex(private_key_size)      # 32 bytes -> 64 hex chars (configurável depois)
         endereco = secrets.token_hex(public_key_size)           # "chave pública" simplificada
-        hash_privada = hashlib.sha256(chave_privada.encode()).hexdigest()
+        hash_chave_primaria = hashlib.sha256(chave_privada.encode()).hexdigest()
 
         with get_connection() as conn:
             # 2) INSERT
             conn.execute(
                 text("""
-                    INSERT INTO carteira (endereco_carteira, hash_chave_privada)
-                    VALUES (:endereco, :hash_privada)
+                    INSERT INTO carteira (endereco_carteira, hash_chave_primaria)
+                    VALUES (:endereco, :hash_chave_primaria)
                 """),
-                {"endereco": endereco, "hash_privada": hash_privada},
+                {"endereco": endereco, "hash_chave_primaria": hash_chave_primaria},
             )
 
             # 3) SELECT para retornar a carteira criada
@@ -41,7 +41,7 @@ class CarteiraRepository:
                     SELECT endereco_carteira,
                            data_criacao,
                            status,
-                           hash_chave_privada
+                           hash_chave_primaria
                       FROM carteira
                      WHERE endereco_carteira = :endereco
                 """),
@@ -59,7 +59,7 @@ class CarteiraRepository:
                     SELECT endereco_carteira,
                            data_criacao,
                            status,
-                           hash_chave_privada
+                           hash_chave_primaria
                       FROM carteira
                      WHERE endereco_carteira = :endereco
                 """),
@@ -75,7 +75,7 @@ class CarteiraRepository:
                     SELECT endereco_carteira,
                            data_criacao,
                            status,
-                           hash_chave_privada
+                           hash_chave_primaria
                       FROM carteira
                 """)
             ).mappings().all()
@@ -98,7 +98,7 @@ class CarteiraRepository:
                     SELECT endereco_carteira,
                            data_criacao,
                            status,
-                           hash_chave_privada
+                           hash_chave_primaria
                       FROM carteira
                      WHERE endereco_carteira = :endereco
                 """),

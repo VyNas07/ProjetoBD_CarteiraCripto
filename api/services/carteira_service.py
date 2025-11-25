@@ -16,6 +16,7 @@ class CarteiraService:
             endereco_carteira=row["endereco_carteira"],
             data_criacao=row["data_criacao"],
             status=row["status"],
+            hash_chave_primaria=row["hash_chave_primaria"],
             chave_privada=row["chave_privada"],
         )
 
