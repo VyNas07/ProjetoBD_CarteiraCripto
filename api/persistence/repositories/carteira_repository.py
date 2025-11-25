@@ -6,6 +6,7 @@ from typing import Dict, Any, Optional, List
 from sqlalchemy import text
 
 from api.persistence.db import get_connection
+from api.persistence.repositories.saldo_repository import SaldoRepository
 
 
 class CarteiraRepository:
@@ -17,6 +18,7 @@ class CarteiraRepository:
         """
         Gera chave pública, chave privada, salva no banco (apenas hash da privada)
         e retorna os dados da carteira + chave privada em claro.
+        Inicializa automaticamente os saldos zerados para todas as moedas.
         """
         # 1) Geração das chaves
         private_key_size:int = int(os.getenv("PRIVATE_KEY_SIZE"))
@@ -26,7 +28,7 @@ class CarteiraRepository:
         hash_privada = hashlib.sha256(chave_privada.encode()).hexdigest()
 
         with get_connection() as conn:
-            # 2) INSERT
+            # 2) INSERT da carteira
             conn.execute(
                 text("""
                     INSERT INTO carteira (endereco_carteira, hash_chave_privada)
@@ -35,7 +37,11 @@ class CarteiraRepository:
                 {"endereco": endereco, "hash_privada": hash_privada},
             )
 
-            # 3) SELECT para retornar a carteira criada
+            # 3) Inicializar saldos zerados para todas as moedas
+            saldo_repo = SaldoRepository()
+            saldo_repo.inicializar_saldos_carteira(conn, endereco)
+
+            # 4) SELECT para retornar a carteira criada
             row = conn.execute(
                 text("""
                     SELECT endereco_carteira,
