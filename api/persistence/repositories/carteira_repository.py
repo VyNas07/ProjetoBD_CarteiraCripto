@@ -112,3 +112,27 @@ class CarteiraRepository:
             ).mappings().first()
 
         return dict(row) if row else None
+
+    def validar_chave_privada(self, endereco_carteira: str, chave_privada: str) -> bool:
+        """
+        Valida se a chave privada fornecida corresponde à carteira.
+        Compara o hash SHA256 da chave fornecida com o hash armazenado no banco.
+        
+        Args:
+            endereco_carteira: Endereço da carteira
+            chave_privada: Chave privada fornecida pelo usuário
+            
+        Returns:
+            True se a chave é válida, False caso contrário
+        """
+        # Buscar hash armazenado no banco
+        carteira = self.buscar_por_endereco(endereco_carteira)
+        
+        if not carteira:
+            return False
+        
+        # Calcular hash da chave fornecida
+        hash_fornecido = hashlib.sha256(chave_privada.encode()).hexdigest()
+        
+        # Comparar hashes
+        return hash_fornecido == carteira["hash_chave_privada"]
